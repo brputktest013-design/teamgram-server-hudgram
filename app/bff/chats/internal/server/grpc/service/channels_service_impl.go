@@ -52,11 +52,6 @@ func (s *Service) ChannelsEditTitle(ctx context.Context, request *mtproto.TLChan
 	return c.ChannelsEditTitle(request)
 }
 
-func (s *Service) ChannelsEditAbout(ctx context.Context, request *mtproto.TLChannelsEditAbout) (*mtproto.Bool, error) {
-	c := core.New(ctx, s.svcCtx)
-	return c.ChannelsEditAbout(request)
-}
-
 func (s *Service) ChannelsDeleteChannel(ctx context.Context, request *mtproto.TLChannelsDeleteChannel) (*mtproto.Updates, error) {
 	c := core.New(ctx, s.svcCtx)
 	return c.ChannelsDeleteChannel(request)

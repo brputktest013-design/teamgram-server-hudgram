@@ -37,7 +37,7 @@ func (c *ChatsCore) ChannelsCreateChannel(in *mtproto.TLChannelsCreateChannel) (
 	}
 
 	if in.GetAbout() != "" {
-		_, _ = c.svcCtx.Dao.ChatClient.ChatEditChatAbout(c.ctx, &chatpb.TLChatEditChatAbout{
+		_, _ = c.svcCtx.Dao.ChatClient.Client().ChatEditChatAbout(c.ctx, &chatpb.TLChatEditChatAbout{
 			ChatId:     chat.Chat.Id,
 			EditUserId: c.MD.UserId,
 			About:      in.GetAbout(),
@@ -84,12 +84,12 @@ func (c *ChatsCore) ChannelsGetChannels(in *mtproto.TLChannelsGetChannels) (*mtp
 	if len(idList) == 0 {
 		return mtproto.MakeTLMessagesChats(&mtproto.Messages_Chats{Chats: []*mtproto.Chat{}}).To_Messages_Chats(), nil
 	}
-	chats, err := c.svcCtx.Dao.ChatClient.ChatGetChatListByIdList(c.ctx, &chatpb.TLChatGetChatListByIdList{IdList: idList})
+	chats, err := c.svcCtx.Dao.ChatClient.Client().ChatGetChatListByIdList(c.ctx, &chatpb.TLChatGetChatListByIdList{IdList: idList})
 	if err != nil {
 		c.Logger.Errorf("channels.getChannels - error: %v", err)
 		return nil, err
 	}
-	return mtproto.MakeTLMessagesChats(&mtproto.Messages_Chats{Chats: chats.GetChatsList()}).To_Messages_Chats(), nil
+	return mtproto.MakeTLMessagesChats(&mtproto.Messages_Chats{Chats: chats.GetChatListByIdList(c.MD.UserId, idList...)}).To_Messages_Chats(), nil
 }
 
 func (c *ChatsCore) ChannelsGetFullChannel(in *mtproto.TLChannelsGetFullChannel) (*mtproto.Messages_ChatFull, error) {
@@ -103,7 +103,16 @@ func (c *ChatsCore) ChannelsJoinChannel(in *mtproto.TLChannelsJoinChannel24B524C
 
 func (c *ChatsCore) ChannelsLeaveChannel(in *mtproto.TLChannelsLeaveChannel) (*mtproto.Updates, error) {
 	chatId := inputChannelToChatId(in.GetChannel())
-	return c.deleteChatUser(chatId, c.MD.UserId)
+	_, err := c.svcCtx.Dao.ChatClient.Client().ChatDeleteChatUser(c.ctx, &chatpb.TLChatDeleteChatUser{
+		ChatId:       chatId,
+		OperatorId:   c.MD.UserId,
+		DeleteUserId: c.MD.UserId,
+	})
+	if err != nil {
+		c.Logger.Errorf("channels.leaveChannel - error: %v", err)
+		return nil, err
+	}
+	return mtproto.MakeTLUpdates(&mtproto.Updates{}).To_Updates(), nil
 }
 
 func (c *ChatsCore) ChannelsInviteToChannelC9E33D54(in *mtproto.TLChannelsInviteToChannelC9E33D54) (*mtproto.Messages_InvitedUsers, error) {
@@ -144,13 +153,9 @@ func (c *ChatsCore) ChannelsEditTitle(in *mtproto.TLChannelsEditTitle) (*mtproto
 	return c.MessagesEditChatTitle(&mtproto.TLMessagesEditChatTitle{ChatId: inputChannelToChatId(in.GetChannel()), Title: in.GetTitle()})
 }
 
-func (c *ChatsCore) ChannelsEditAbout(in *mtproto.TLChannelsEditAbout) (*mtproto.Bool, error) {
-	return c.MessagesEditChatAbout(&mtproto.TLMessagesEditChatAbout{Peer: mtproto.MakeTLInputPeerChat(&mtproto.InputPeer{ChatId: inputChannelToChatId(in.GetChannel())}).To_InputPeer(), About: in.GetAbout()})
-}
-
 func (c *ChatsCore) ChannelsDeleteChannel(in *mtproto.TLChannelsDeleteChannel) (*mtproto.Updates, error) {
 	chatId := inputChannelToChatId(in.GetChannel())
-	_, err := c.svcCtx.Dao.ChatClient.ChatDeleteChat(c.ctx, &chatpb.TLChatDeleteChat{ChatId: chatId, OperatorId: c.MD.UserId})
+	_, err := c.svcCtx.Dao.ChatClient.Client().ChatDeleteChat(c.ctx, &chatpb.TLChatDeleteChat{ChatId: chatId, OperatorId: c.MD.UserId})
 	if err != nil {
 		c.Logger.Errorf("channels.deleteChannel - error: %v", err)
 		return nil, err
