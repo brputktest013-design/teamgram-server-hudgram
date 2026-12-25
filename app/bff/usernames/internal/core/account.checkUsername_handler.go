@@ -37,9 +37,8 @@ func (c *UsernamesCore) AccountCheckUsername(in *mtproto.TLAccountCheckUsername)
 	// You can use a-z, 0-9 and underscores.
 	// Minimum length is 5 characters.";
 	//
-	if len(in.Username) < user.MinUsernameLen ||
-		!strings2.IsAlNumString(in.Username) ||
-		utils.IsNumber(in.Username[0]) {
+	// Hudgram: allow short/any usernames
+	if len(in.Username) < 1 {
 		err := mtproto.ErrUsernameInvalid
 		c.Logger.Errorf("account.checkUsername#2714d86c - format error: %v", err)
 		return nil, err

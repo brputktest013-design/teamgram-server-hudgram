@@ -71,9 +71,8 @@ func (c *UsernamesCore) AccountUpdateUsername(in *mtproto.TLAccountUpdateUsernam
 
 func (c *UsernamesCore) updateUsername(userId int64, from, username2 string) error {
 	if username2 != "" {
-		if len(username2) < userpb.MinUsernameLen ||
-			!strings2.IsAlNumString(username2) ||
-			utils.IsNumber(username2[0]) {
+		// Hudgram: allow short/any usernames
+		if len(username2) < 1 {
 			err := mtproto.ErrUsernameInvalid
 			c.Logger.Errorf("account.updateUsername - format error: %v", err)
 			return err
