@@ -38,10 +38,7 @@ func (c *UserCore) UserResolveUsername(in *user.TLUserResolveUsername) (*mtproto
 	case "pic":
 	case "bing":
 	default:
-		if len(username) < 5 {
-			err = mtproto.ErrUsernameInvalid
-			return nil, err
-		} else if utils.IsLetter(username[0]) == false {
+		if len(username) < 1 {
 			err = mtproto.ErrUsernameInvalid
 			return nil, err
 		}

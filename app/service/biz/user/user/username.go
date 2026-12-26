@@ -23,7 +23,7 @@ import (
 )
 
 const (
-	MinUsernameLen = 5
+	MinUsernameLen = 1
 	MaxUsernameLen = 32
 )
 
